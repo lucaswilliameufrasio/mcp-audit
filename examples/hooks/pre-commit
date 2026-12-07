@@ -1,0 +1,25 @@
+#!/bin/sh
+# pre-commit: roda a política só quando um config de MCP mudou, e só no
+# harness afetado + nas configs do próprio repositório.
+set -eu
+
+changed=$(git diff --cached --name-only --diff-filter=ACMR \
+  | grep -E '(^|/)\.mcp\.json$|(^|/)opencode\.jsonc?$|(^|/)\.codex/config\.toml$|(^|/)mcp\.json$' \
+  || true)
+[ -z "$changed" ] && exit 0
+
+harnesses=$(printf '%s\n' "$changed" | sed -n \
+  -e 's#.*\.mcp\.json$#claude#p' \
+  -e 's#.*opencode\.jsonc\{0,1\}$#opencode#p' \
+  -e 's#.*\.codex/config\.toml$#codex#p' \
+  -e 's#.*mcp\.json$#vscode#p' | sort -u)
+root=$(git rev-parse --show-toplevel)
+policy="${MCP_POLICY:-$HOME/.config/mcp-audit/policy.toml}"
+
+for harness in ${harnesses:-all}; do
+  if [ "$harness" = all ]; then
+    mcp-audit check --policy "$policy" --project --root "$root" --fail-on high
+  else
+    mcp-audit check --policy "$policy" --project --root "$root" --harness "$harness" --fail-on high
+  fi
+done

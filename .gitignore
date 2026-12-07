@@ -1,0 +1,9 @@
+node_modules/
+mcp-audit-bin
+baseline*.json
+reports/
+.hosts.toml
+__pycache__/
+*.pyc
+main.ll
+icudt*.dat

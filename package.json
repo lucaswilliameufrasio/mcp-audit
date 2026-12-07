@@ -1,0 +1,28 @@
+{
+  "name": "mcp-audit",
+  "version": "0.2.0",
+  "private": false,
+  "license": "MIT",
+  "type": "module",
+  "description": "Invent\u00e1rio e auditoria local de servidores MCP, com tela no terminal",
+  "bin": {
+    "mcp-audit": "./bin/mcp-audit"
+  },
+  "scripts": {
+    "dev": "node src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/core.test.ts test/app.test.ts test/policy.test.ts test/session.test.ts test/switch.test.ts test/destinations.test.ts",
+    "build": "scriptc build src/main.ts -o mcp-audit-bin"
+  },
+  "dependencies": {
+    "tui": "0.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "scriptc": "0.5.1",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=26.14.0 <27"
+  }
+}

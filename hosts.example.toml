@@ -1,0 +1,23 @@
+# Copie para ~/.config/mcp-audit/hosts.toml
+
+[[host]]
+name = "linux-box"
+ssh = ""              # vazio = executa local
+tags = ["personal"]
+enabled = true
+
+[[host]]
+name = "laptop"
+ssh = "laptop"
+tags = ["personal"]
+enabled = true
+
+# Máquina da empresa: aparece como "ignorado" a menos que você passe
+# --include-company. O scan é read-only e não sai da máquina, mas política é política.
+[[host]]
+name = "work-mac"
+ssh = "work-mac"
+tags = ["company"]
+enabled = true
+# Node LTS vem do mise; o PATH não-interativo do SSH não carrega shims.
+runner = "$HOME/.local/bin/mise exec -- node"

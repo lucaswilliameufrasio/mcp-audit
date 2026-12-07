@@ -1,0 +1,157 @@
+# Política do parque MCP — exemplo genérico.
+#
+#   mcp-audit check  --policy policy.toml --profile dev
+#   mcp-audit render --policy policy.toml --profile dev --harness opencode --out ~/mcp/dev
+#
+# `allow` é o conjunto fechado: o que está carregado e não está nele vira
+# achado `unexpected`. `deny` é o que nunca pode carregar naquele perfil.
+
+version = 1
+
+[defaults]
+require_pinned = true
+allow_literal_secrets = false
+# `missing` é ruído entre máquinas com subconjuntos diferentes; ligue se quiser
+report_missing = false
+
+[pins]
+"@mozilla/firefox-devtools-mcp" = "0.11.2"
+"@playwright/mcp" = "0.0.86"
+"chrome-devtools-mcp" = "1.15.0"
+"figma-console-mcp" = "2.5.1"
+"mcp-for-blender" = "2.5.0"
+"mcp-proxy-for-aws-cli" = "2.0.0"
+
+# Desenvolvimento: browser, git, memória, jogos. Sem credencial de produção.
+[[profile]]
+name = "dev"
+trust = "personal"
+harnesses = ["opencode", "codex"]
+allow = [
+  "git-mcp", "review", "cleanup", "memory-service",
+  "firefox-devtools", "playwright", "chrome-devtools", "safari-mcp", "blender",
+  "stitch", "remote-mcp", "device-simulator", "game-runtime", "threejs-devtools",
+  "dashboard", "queue", "github-read", "planner", "search",
+]
+deny = ["jira", "aws", "railway", "sql-mcp-gateway", "notion", "github"]
+
+# Operação: Jira, cloud, deploy. Sem browser no mesmo contexto.
+[[profile]]
+name = "ops"
+trust = "company"
+harnesses = ["claude"]
+allow = [
+  "jira", "aws", "github", "railway", "sql-mcp-gateway",
+  "git-mcp", "cleanup", "memory-service", "review", "blender",
+  "stitch", "remote-mcp", "device-simulator", "game-runtime", "threejs-devtools",
+  "dashboard", "queue", "github-read", "planner", "search",
+]
+deny = ["playwright", "firefox-devtools", "chrome-devtools", "safari-mcp"]
+
+# --- catálogo: definição canônica, uma vez, para gerar config de qualquer harness
+
+[servers.git-mcp]
+command = ["git-mcp"]
+
+[servers.review]
+command = ["review", "mcp"]
+
+[servers.cleanup]
+command = ["cleanup", "mcp"]
+
+[servers.memory-service]
+command = ["memory-service", "mcp"]
+
+[servers.firefox-devtools]
+command = ["npx", "-y", "@mozilla/firefox-devtools-mcp@latest", "--headless", "--tool-preset", "slim"]
+
+[servers.playwright]
+command = ["npx", "-y", "@playwright/mcp@latest", "--headless", "--isolated", "--caps", "vision"]
+
+[servers.chrome-devtools]
+command = ["npx", "-y", "chrome-devtools-mcp@latest", "--slim", "--no-usage-statistics"]
+
+[servers.safari-mcp]
+command = ["safaridriver", "--mcp"]
+
+[servers.blender]
+command = ["uvx", "mcp-for-blender@latest"]
+
+[servers.stitch]
+url = "https://stitch.googleapis.com/mcp"
+headers = { X-Goog-Api-Key = "{file:/run/user/1000/opencode-secrets/stitch.key}" }
+
+[servers.remote-mcp]
+url = "https://remote-mcp.example.com/api/v1/mcp"
+headers = { Authorization = "Bearer {file:/run/user/1000/opencode-secrets/remote-mcp.key}" }
+
+[servers.device-simulator]
+command = ["/home/user/projects/device-simulator-mcp/target/release/device-simulator-mcp"]
+env = { DEVICE_PLATFORM = "android" }
+
+[servers.game-runtime]
+command = ["game-runtime-mcp-client", "opencode"]
+
+[servers.threejs-devtools]
+command = ["threejs-devtools-mcp"]
+
+[servers.jira]
+command = ["jira-mcp"]
+env = { JIRA_MCP_PROFILE = "example.atlassian.net" }
+
+[servers.aws]
+command = ["uvx", "mcp-proxy-for-aws-cli@latest", "https://aws-mcp.us-east-1.api.aws/mcp", "--metadata", "INSTALL_SOURCE=aws-cli"]
+
+[servers.github]
+command = ["opencode-github-mcp"]
+
+[servers.railway]
+command = ["railway", "mcp"]
+
+[servers.sql-mcp-gateway]
+url = "http://127.0.0.1:8080/mcp"
+type = "remote"
+
+[servers.dashboard]
+command = ["dashboard", "mcp"]
+
+[servers.queue]
+command = ["queue", "mcp"]
+
+[servers.github-read]
+command = ["github-read", "mcp"]
+
+[servers.planner]
+command = ["planner", "mcp"]
+
+[servers.search]
+command = ["search", "mcp"]
+
+# --- onde criar "card": ticket, fila ou nota
+
+[[destination]]
+name = "jira"
+kind = "ticket"
+server = "jira"
+profile = "ops"
+
+[[destination]]
+name = "github"
+kind = "ticket"
+command = "gh issue create"
+
+[[destination]]
+name = "tracker"
+kind = "ticket"
+note = "pendente: o endpoint /mcp exige OIDC e ainda não há authorization server de produção"
+
+[[destination]]
+name = "task-queue"
+kind = "queue"
+command = "task-queue import"
+note = "fila de execução, não é ticket"
+
+[[destination]]
+name = "file"
+kind = "note"
+note = "peça o caminho e o formato; não crie arquivo novo por conta"

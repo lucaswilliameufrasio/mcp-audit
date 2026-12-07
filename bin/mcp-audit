@@ -1,0 +1,12 @@
+#!/bin/sh
+self=$0
+case "$self" in
+  */*) ;;
+  *) self=$(command -v -- "$self" || echo "$self") ;;
+esac
+self=$(readlink -f -- "$self" 2>/dev/null || echo "$self")
+dir=$(dirname -- "$self")/..
+if [ -x "$dir/mcp-audit-bin" ]; then
+  exec "$dir/mcp-audit-bin" "$@"
+fi
+exec node "$dir/src/main.ts" "$@"
